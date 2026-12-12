@@ -1,5 +1,6 @@
 ﻿#include "qtheme/engine.hpp"
 
+#include "logging.hpp"
 #include "qtheme/accent.hpp"
 #include "qtheme/pack_registry.hpp"
 #include "qtheme/settings.hpp"
@@ -266,10 +267,18 @@ namespace qtheme
 		if (!m_packs->materialize(packId, next.get(), &err))
 		{
 			m_lastError = err;
+			qCWarning(packLog, "Engine: materialize pack %s failed (error %d)", qUtf8Printable(packId), static_cast<int>(err));
 			return false;
 		}
 		m_store = std::move(next);
 		applyAccentToStore();
+		// Style-facing diagnostic: required colors missing means the style will
+		// silently fall back to per-call defaults while painting.
+		if (const QStringList missing = m_store->missingRequiredColors(); !missing.isEmpty())
+		{
+			qCWarning(styleLog, "Engine: pack %s missing required colors: %s", qUtf8Printable(packId),
+					  qUtf8Printable(missing.join(QLatin1Char(','))));
+		}
 		m_lastError = Error::None;
 		return true;
 	}
@@ -367,6 +376,7 @@ namespace qtheme
 
 		if (!rebuildStore(packId, force))
 		{
+			qCWarning(packLog, "Engine: applyPack %s (scheme %d) failed", qUtf8Printable(packId), static_cast<int>(scheme));
 			return false;
 		}
 
@@ -474,6 +484,7 @@ namespace qtheme
 		if (!m_packs->registerPackFile(pathOrQrc, &err))
 		{
 			m_lastError = err;
+			qCWarning(packLog, "Engine: registerPack %s failed (error %d)", qUtf8Printable(pathOrQrc), static_cast<int>(err));
 			return false;
 		}
 		if (!pathOrQrc.startsWith(QLatin1Char(':')))

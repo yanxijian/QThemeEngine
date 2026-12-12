@@ -57,6 +57,7 @@ set(QTE_ENGINE_SOURCES
   src/qtheme/style/style_complex.cpp
   src/qtheme/style.cpp
   src/qtheme/engine.cpp
+  src/qtheme/logging.cpp
   src/qtheme/settings.cpp
   src/qtheme/api.cpp
   resources/theme.qrc
