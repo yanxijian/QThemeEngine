@@ -14,6 +14,15 @@ namespace qtheme
 	class Engine;
 
 	/// Thin facade for owner-drawn widgets (secondary path). Reads Engine::defaultEngine().
+	///
+	/// Compatibility pitfall: bind() also calls Engine::setDefault(), but a later
+	/// Engine::setDefault(B) alone does not rebind this facade — owner-drawn
+	/// api::color()/metric() keep reading the engine passed to bind(). Switching
+	/// engines must go through bind(); setDefault() is not an owner-drawn switch.
+	/// The two entries are expected to collapse into one in the future; tests
+	/// lock the current fork (tests/test_api_bind.cpp), they do not endorse it.
+	///
+	/// Threading: like ThemeStore, read/write only on the GUI thread.
 	namespace api
 	{
 		QTE_EXPORT void bind(Engine* engine);

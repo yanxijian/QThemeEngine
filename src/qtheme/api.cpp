@@ -15,6 +15,11 @@ namespace qtheme
 	{
 		namespace
 		{
+			// Compatibility pitfall (Phase 0 lock, see tests/test_api_bind.cpp):
+			// bind() writes this pointer and also Engine::setDefault(); a later
+			// setDefault() alone does NOT rebind owner-drawn api:: lookups. Switching
+			// engines must go through bind(). The two global entries are expected to
+			// collapse into a single one eventually; do not add a third global.
 			Engine* g_bound = nullptr;
 		} // namespace
 
@@ -24,6 +29,8 @@ namespace qtheme
 			Engine::setDefault(engine);
 		}
 
+		// Owner-drawn path: prefers g_bound over Engine::defaultEngine(), so
+		// bind(A) + setDefault(B) keeps painting from A (deliberate fork).
 		Engine* engine()
 		{
 			return g_bound ? g_bound : Engine::defaultEngine();

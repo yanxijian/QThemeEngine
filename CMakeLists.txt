@@ -197,6 +197,41 @@ if(QTE_BUILD_TESTS)
     )
   endif()
   add_test(NAME qte_tests COMMAND qte_tests)
+
+  # Phase 0 lock: api::bind() vs Engine::setDefault() fork. bind(A) then
+  # setDefault(B) keeps owner-drawn api::color() reading from A.
+  add_executable(qte_api_bind_tests tests/test_api_bind.cpp)
+  target_link_libraries(qte_api_bind_tests PRIVATE qte_engine Qt6::Test)
+  if(WIN32 AND QTE_BUILD_SHARED)
+    add_custom_command(TARGET qte_api_bind_tests POST_BUILD
+      COMMAND ${CMAKE_COMMAND} -E copy_if_different
+              $<TARGET_FILE:qte_engine>
+              $<TARGET_FILE_DIR:qte_api_bind_tests>
+      COMMENT "Copy qte_engine.dll beside qte_api_bind_tests"
+      VERBATIM
+    )
+  endif()
+  add_test(NAME qte_api_bind_tests COMMAND qte_api_bind_tests)
+  set_tests_properties(qte_api_bind_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+  # Phase 0 gate: scan the roleColor()/roleMetric() lookup strings in
+  # src/qtheme/style/ and assert every key exists in all three built-in
+  # Fluent packs ("swap the Pack, not the painting code").
+  add_executable(qte_role_scan_tests tests/test_style_role_scan.cpp)
+  target_link_libraries(qte_role_scan_tests PRIVATE qte_engine Qt6::Test)
+  target_compile_definitions(qte_role_scan_tests PRIVATE
+    QTE_STYLE_SCAN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/src/qtheme/style"
+  )
+  if(WIN32 AND QTE_BUILD_SHARED)
+    add_custom_command(TARGET qte_role_scan_tests POST_BUILD
+      COMMAND ${CMAKE_COMMAND} -E copy_if_different
+              $<TARGET_FILE:qte_engine>
+              $<TARGET_FILE_DIR:qte_role_scan_tests>
+      COMMENT "Copy qte_engine.dll beside qte_role_scan_tests"
+      VERBATIM
+    )
+  endif()
+  add_test(NAME qte_role_scan_tests COMMAND qte_role_scan_tests)
 endif()
 
 if(QTE_INSTALL)
@@ -242,6 +277,12 @@ if(QTE_INSTALL)
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/QThemeEngine
   )
 endif()
+
+# Phase 0: core library link-line guard (dependency law). Reads the real
+# target_link_libraries() arguments, so comments are never matched; demos and
+# tests are not core targets and are exempt by construction.
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/CheckCoreLinkDependencies.cmake)
+qte_assert_core_link_isolated(qte_engine)
 
 message(STATUS "QThemeEngine ${PROJECT_VERSION}")
 message(STATUS "  QTE_BUILD_SHARED=${QTE_BUILD_SHARED} QTE_BUILD_EXAMPLES=${QTE_BUILD_EXAMPLES} QTE_BUILD_TESTS=${QTE_BUILD_TESTS} QTE_BUILD_WIDGETS=${QTE_BUILD_WIDGETS} QTE_INSTALL=${QTE_INSTALL}")
