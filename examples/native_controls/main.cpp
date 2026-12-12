@@ -121,27 +121,27 @@ int main(int argc, char** argv)
 	auto* actAccentPick = themeMenu->addAction(QStringLiteral("Accent: &Custom…"));
 
 	QObject::connect(actLight, &QAction::triggered, &engine,
-					 [&engine]
+					 [&]
 					 {
 						 applySchemeChecked(qtheme::ColorScheme::Light);
 					 });
 	QObject::connect(actDark, &QAction::triggered, &engine,
-					 [&engine]
+					 [&]
 					 {
 						 applySchemeChecked(qtheme::ColorScheme::Dark);
 					 });
 	QObject::connect(actHc, &QAction::triggered, &engine,
-					 [&engine]
+					 [&]
 					 {
 						 applySchemeChecked(qtheme::ColorScheme::HighContrast);
 					 });
 	QObject::connect(actSystem, &QAction::triggered, &engine,
-					 [&engine]
+					 [&]
 					 {
 						 applySchemeChecked(qtheme::ColorScheme::System);
 					 });
 	QObject::connect(actUser, &QAction::triggered, &engine,
-					 [&engine]
+					 [&]
 					 {
 						 switchPackChecked(QStringLiteral("user.sample"));
 					 });
