@@ -41,6 +41,24 @@ int main(int argc, char** argv)
 	engine.apply(&app);
 	(void)engine.loadPreferences();
 	engine.setAutoSavePreferences(true);
+	// Phase 2a: switchPack()/setColorScheme() return Error — surface failures
+	// instead of swallowing them (the pre-2a bool returns were discarded here).
+	const auto applySchemeChecked = [&engine](qtheme::ColorScheme scheme)
+	{
+		const qtheme::Error err = engine.setColorScheme(scheme);
+		if (err != qtheme::Error::None)
+		{
+			qWarning("scheme switch failed with error %d", static_cast<int>(err));
+		}
+	};
+	const auto switchPackChecked = [&engine](const QString& name)
+	{
+		const qtheme::Error err = engine.switchPack(name);
+		if (err != qtheme::Error::None)
+		{
+			qWarning("pack switch to %s failed with error %d", qPrintable(name), static_cast<int>(err));
+		}
+	};
 	QObject::connect(&app, &QCoreApplication::aboutToQuit, &engine,
 					 [&engine]
 					 {
@@ -105,27 +123,27 @@ int main(int argc, char** argv)
 	QObject::connect(actLight, &QAction::triggered, &engine,
 					 [&engine]
 					 {
-						 engine.setColorScheme(qtheme::ColorScheme::Light);
+						 applySchemeChecked(qtheme::ColorScheme::Light);
 					 });
 	QObject::connect(actDark, &QAction::triggered, &engine,
 					 [&engine]
 					 {
-						 engine.setColorScheme(qtheme::ColorScheme::Dark);
+						 applySchemeChecked(qtheme::ColorScheme::Dark);
 					 });
 	QObject::connect(actHc, &QAction::triggered, &engine,
 					 [&engine]
 					 {
-						 engine.setColorScheme(qtheme::ColorScheme::HighContrast);
+						 applySchemeChecked(qtheme::ColorScheme::HighContrast);
 					 });
 	QObject::connect(actSystem, &QAction::triggered, &engine,
 					 [&engine]
 					 {
-						 engine.setColorScheme(qtheme::ColorScheme::System);
+						 applySchemeChecked(qtheme::ColorScheme::System);
 					 });
 	QObject::connect(actUser, &QAction::triggered, &engine,
 					 [&engine]
 					 {
-						 engine.switchPack(QStringLiteral("user.sample"));
+						 switchPackChecked(QStringLiteral("user.sample"));
 					 });
 	QObject::connect(actAccentSys, &QAction::triggered, &engine,
 					 [&engine]

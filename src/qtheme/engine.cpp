@@ -388,7 +388,7 @@ namespace qtheme
 		return true;
 	}
 
-	bool Engine::switchPack(const QString& name, bool force)
+	Error Engine::switchPack(const QString& name, bool force)
 	{
 		QString resolved = name;
 		if (name == QLatin1String("light"))
@@ -418,12 +418,14 @@ namespace qtheme
 			scheme = ColorScheme::HighContrast;
 		}
 
-		return applyPack(resolved, scheme, force);
+		// applyPack / rebuildStore keep m_lastError in sync; the returned
+		// Error is the authoritative failure signal (Phase 2a).
+		return applyPack(resolved, scheme, force) ? Error::None : m_lastError;
 	}
 
-	bool Engine::setColorScheme(ColorScheme scheme, bool force)
+	Error Engine::setColorScheme(ColorScheme scheme, bool force)
 	{
-		return applyPack(packIdForScheme(scheme), scheme, force);
+		return applyPack(packIdForScheme(scheme), scheme, force) ? Error::None : m_lastError;
 	}
 
 	void Engine::setFollowOsHighContrast(bool follow)
@@ -552,18 +554,20 @@ namespace qtheme
 			(void)setAccent(prefs.accent);
 		}
 
-		bool ok = false;
+		Error applyErr = Error::None;
 		if (prefs.colorScheme == ColorScheme::System)
 		{
-			ok = setColorScheme(ColorScheme::System, true);
+			applyErr = setColorScheme(ColorScheme::System, true);
 		}
 		else
 		{
-			ok = applyPack(prefs.packId.isEmpty() ? packIdForScheme(prefs.colorScheme) : prefs.packId, prefs.colorScheme, true);
+			applyErr = applyPack(prefs.packId.isEmpty() ? packIdForScheme(prefs.colorScheme) : prefs.packId, prefs.colorScheme, true)
+						   ? Error::None
+						   : m_lastError;
 		}
 
 		m_loadingPreferences = false;
-		return ok;
+		return applyErr == Error::None;
 	}
 
 	bool Engine::savePreferences(QSettings* settings) const

@@ -28,9 +28,9 @@ private slots:
 void ApiBindForkTest::bindThenSetDefaultKeepsApiOnBoundEngine()
 {
 	qtheme::Engine a;
-	QVERIFY(a.switchPack(QString::fromUtf8(qtheme::kPackFluentLight)));
+	QCOMPARE(a.switchPack(QString::fromUtf8(qtheme::kPackFluentLight)), qtheme::Error::None);
 	qtheme::Engine b;
-	QVERIFY(b.switchPack(QString::fromUtf8(qtheme::kPackFluentDark)));
+	QCOMPARE(b.switchPack(QString::fromUtf8(qtheme::kPackFluentDark)), qtheme::Error::None);
 
 	qtheme::api::bind(&a);
 	// Only the default engine is swapped afterwards; g_bound still points at A.

@@ -31,17 +31,27 @@ namespace qtheme
 
 		void apply(QApplication* app, bool clearStyleSheets = true);
 
-		bool switchPack(const QString& name, bool force = false);
+		/// Switch the active pack ("light" / "dark" / "hc" / "highcontrast"
+		/// resolve to the built-in Fluent packs). Returns Error::None on
+		/// success and the failure reason otherwise — READ THE RETURN VALUE:
+		/// lastError() is no longer the failure signal for this method.
+		[[nodiscard]] Error switchPack(const QString& name, bool force = false);
 		[[nodiscard]] QString currentPack() const
 		{
 			return m_currentPack;
 		}
+		/// Diagnostic error of the last failing pack operation (register /
+		/// materialize). NOT the failure signal of switchPack() /
+		/// setColorScheme() — those return their Error directly (Phase 2a).
 		[[nodiscard]] Error lastError() const
 		{
 			return m_lastError;
 		}
 
-		bool setColorScheme(ColorScheme scheme, bool force = false);
+		/// Apply a color scheme (System resolves via the OS appearance).
+		/// Returns Error::None on success and the failure reason otherwise —
+		/// read the return value; see the switchPack() note about lastError().
+		[[nodiscard]] Error setColorScheme(ColorScheme scheme, bool force = false);
 		[[nodiscard]] ColorScheme colorScheme() const
 		{
 			return m_colorScheme;

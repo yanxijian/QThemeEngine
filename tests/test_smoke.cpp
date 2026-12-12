@@ -473,10 +473,10 @@ void ThemeSmokeTest::accent_systemHighContrastApi()
 void ThemeSmokeTest::engine_switchFluentPacks()
 {
 	qtheme::Engine engine;
-	QVERIFY(engine.switchPack(QStringLiteral("fluent.dark")));
+	QCOMPARE(engine.switchPack(QStringLiteral("fluent.dark")), qtheme::Error::None);
 	QCOMPARE(engine.currentPack(), QString::fromUtf8(qtheme::kPackFluentDark));
 	QCOMPARE(static_cast<int>(engine.colorScheme()), static_cast<int>(qtheme::ColorScheme::Dark));
-	QVERIFY(engine.switchPack(QStringLiteral("fluent.hc")));
+	QCOMPARE(engine.switchPack(QStringLiteral("fluent.hc")), qtheme::Error::None);
 	QCOMPARE(engine.currentPack(), QString::fromUtf8(qtheme::kPackFluentHc));
 	QCOMPARE(static_cast<int>(engine.colorScheme()), static_cast<int>(qtheme::ColorScheme::HighContrast));
 	QVERIFY(engine.setAccent(QColor(QStringLiteral("#112233"))));
@@ -487,9 +487,9 @@ void ThemeSmokeTest::engine_switchFluentPacks()
 void ThemeSmokeTest::engine_userPackKeepsColorScheme()
 {
 	qtheme::Engine engine;
-	QVERIFY(engine.setColorScheme(qtheme::ColorScheme::Dark));
+	QCOMPARE(engine.setColorScheme(qtheme::ColorScheme::Dark), qtheme::Error::None);
 	QCOMPARE(static_cast<int>(engine.colorScheme()), static_cast<int>(qtheme::ColorScheme::Dark));
-	QVERIFY(engine.switchPack(QStringLiteral("user.sample")));
+	QCOMPARE(engine.switchPack(QStringLiteral("user.sample")), qtheme::Error::None);
 	QCOMPARE(engine.currentPack(), QStringLiteral("user.sample"));
 	// Derived/user packs must not clobber the prior ColorScheme intent.
 	QCOMPARE(static_cast<int>(engine.colorScheme()), static_cast<int>(qtheme::ColorScheme::Dark));
@@ -504,11 +504,11 @@ void ThemeSmokeTest::engine_setColorSchemeSystemPreserved()
 					 {
 						 ++schemeEmits;
 					 });
-	QVERIFY(engine.setColorScheme(qtheme::ColorScheme::System));
+	QCOMPARE(engine.setColorScheme(qtheme::ColorScheme::System), qtheme::Error::None);
 	QCOMPARE(static_cast<int>(engine.colorScheme()), static_cast<int>(qtheme::ColorScheme::System));
 	QCOMPARE(schemeEmits, 1);
 	// Idempotent: same scheme + resolved pack should not re-emit.
-	QVERIFY(engine.setColorScheme(qtheme::ColorScheme::System));
+	QCOMPARE(engine.setColorScheme(qtheme::ColorScheme::System), qtheme::Error::None);
 	QCOMPARE(schemeEmits, 1);
 }
 
@@ -583,11 +583,11 @@ void ThemeSmokeTest::style_pushButtonLightDiffersFromDark()
 	QPushButton btn(QStringLiteral("Sample"));
 	btn.resize(160, 36);
 
-	QVERIFY(engine.setColorScheme(qtheme::ColorScheme::Light));
+	QCOMPARE(engine.setColorScheme(qtheme::ColorScheme::Light), qtheme::Error::None);
 	btn.ensurePolished();
 	const QColor lightBg = btn.grab().toImage().pixelColor(80, 18);
 
-	QVERIFY(engine.setColorScheme(qtheme::ColorScheme::Dark));
+	QCOMPARE(engine.setColorScheme(qtheme::ColorScheme::Dark), qtheme::Error::None);
 	btn.ensurePolished();
 	const QColor darkBg = btn.grab().toImage().pixelColor(80, 18);
 
@@ -601,7 +601,7 @@ void ThemeSmokeTest::style_checkBoxCheckedNearAccent()
 	QVERIFY(app);
 	qtheme::Engine engine;
 	engine.apply(app);
-	QVERIFY(engine.setColorScheme(qtheme::ColorScheme::Light));
+	QCOMPARE(engine.setColorScheme(qtheme::ColorScheme::Light), qtheme::Error::None);
 	QVERIFY(engine.setAccentFollowSystem(false));
 	const QColor accent(QStringLiteral("#0078D4"));
 	QVERIFY(engine.setAccent(accent));
