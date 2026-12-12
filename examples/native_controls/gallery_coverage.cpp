@@ -1,5 +1,4 @@
-﻿#include "demobutton.hpp"
-#include "gallery.hpp"
+﻿#include "gallery.hpp"
 #include "qtheme/engine.hpp"
 
 #include <QBrush>
@@ -104,7 +103,6 @@
 #endif
 
 #include "gallery.hpp"
-#include "gallery_internal.hpp"
 
 #include <QApplication>
 #include <QStyle>

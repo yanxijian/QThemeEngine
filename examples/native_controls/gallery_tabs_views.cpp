@@ -1,6 +1,4 @@
-﻿#include "demobutton.hpp"
-#include "gallery.hpp"
-#include "qtheme/engine.hpp"
+﻿#include "gallery.hpp"
 
 #include <QBrush>
 #include <QButtonGroup>
