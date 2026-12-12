@@ -97,7 +97,10 @@ namespace qtheme
 			return m_autoSavePreferences;
 		}
 
-		[[nodiscard]] ThemeStore* store() const
+		/// Read-only view of the active store. Writes go through Engine (setAccent /
+		/// switchPack / setColorScheme); the facade must not let callers mutate the
+		/// table behind the engine's back.
+		[[nodiscard]] const ThemeStore* store() const
 		{
 			return m_store.get();
 		}
