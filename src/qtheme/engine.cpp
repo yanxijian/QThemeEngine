@@ -90,14 +90,10 @@ namespace qtheme
 			return;
 		}
 		m_osHooksInstalled = true;
-#ifdef _MSC_VER
-#pragma warning(push)
-#pragma warning(disable : 4996) // paletteChanged: migrate to QEvent::ApplicationPaletteChange later
-#endif
-		connect(app, &QGuiApplication::paletteChanged, this, &Engine::onOsPaletteChanged);
-#ifdef _MSC_VER
-#pragma warning(pop)
-#endif
+		// Qt 6.8 deprecated QGuiApplication::paletteChanged; the equivalent
+		// notification is QEvent::ApplicationPaletteChange, delivered to an
+		// event filter installed on the application (see eventFilter()).
+		app->installEventFilter(this);
 		if (QStyleHints* hints = app->styleHints())
 		{
 			connect(hints, &QStyleHints::colorSchemeChanged, this, &Engine::onOsColorSchemeChanged);
@@ -177,7 +173,7 @@ namespace qtheme
 		m_syncingFromOs = false;
 	}
 
-	void Engine::onOsPaletteChanged(const QPalette& /*palette*/)
+	void Engine::onOsPaletteChanged()
 	{
 		// Accent follow-system, and System scheme (incl. OS HC ↔ fluent.hc).
 		if (m_accentFollowSystem || m_colorScheme == ColorScheme::System)
@@ -192,6 +188,15 @@ namespace qtheme
 		{
 			syncFromOsAppearance(true);
 		}
+	}
+
+	bool Engine::eventFilter(QObject* watched, QEvent* event)
+	{
+		if (event->type() == QEvent::ApplicationPaletteChange)
+		{
+			onOsPaletteChanged();
+		}
+		return QObject::eventFilter(watched, event);
 	}
 
 	void Engine::refreshUi()

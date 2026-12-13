@@ -14,6 +14,7 @@
 #include <memory>
 
 class QApplication;
+class QEvent;
 class QGuiApplication;
 class QSettings;
 
@@ -120,6 +121,9 @@ namespace qtheme
 		static void setDefault(Engine* engine);
 		static Engine* defaultEngine();
 
+	protected:
+		bool eventFilter(QObject* watched, QEvent* event) override;
+
 	signals:
 		void packChanged(const QString& previous, const QString& current);
 		void accentChanged(const QColor& accent);
@@ -128,7 +132,7 @@ namespace qtheme
 		void dpiScaleChanged(qreal scale);
 
 	private slots:
-		void onOsPaletteChanged(const QPalette& palette);
+		void onOsPaletteChanged();
 		void onOsColorSchemeChanged(Qt::ColorScheme scheme);
 		void onAutoSavePreferences();
 
