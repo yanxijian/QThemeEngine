@@ -176,7 +176,7 @@ namespace qtheme::style_detail
 	}
 
 	bool tryChromeControl(const StyleCtx& ctx, QStyle::ControlElement element, const QStyleOption* option, QPainter* painter,
-						  const QWidget* widget, const QProxyStyle* style)
+						  const QWidget*, const QProxyStyle*)
 	{
 		if (element == QStyle::CE_ToolBar)
 		{

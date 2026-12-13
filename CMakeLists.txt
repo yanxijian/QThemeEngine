@@ -285,5 +285,15 @@ endif()
 include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/CheckCoreLinkDependencies.cmake)
 qte_assert_core_link_isolated(qte_engine)
 
+# Opt-in strict build: /permissive- + /W4 on QTE's own targets only (Qt is SYSTEM).
+option(QTE_STRICT_WARNINGS "Apply /permissive- /W4 to QTE targets" OFF)
+if(QTE_STRICT_WARNINGS AND MSVC)
+  foreach(_qte_tgt qte_engine qte_demowidgets qte_demo qte_tests qte_api_bind_tests qte_role_scan_tests)
+    if(TARGET ${_qte_tgt})
+      target_compile_options(${_qte_tgt} PRIVATE /permissive- /W4 /WX)
+    endif()
+  endforeach()
+endif()
+
 message(STATUS "QThemeEngine ${PROJECT_VERSION}")
 message(STATUS "  QTE_BUILD_SHARED=${QTE_BUILD_SHARED} QTE_BUILD_EXAMPLES=${QTE_BUILD_EXAMPLES} QTE_BUILD_TESTS=${QTE_BUILD_TESTS} QTE_BUILD_WIDGETS=${QTE_BUILD_WIDGETS} QTE_INSTALL=${QTE_INSTALL}")

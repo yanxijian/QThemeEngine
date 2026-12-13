@@ -405,12 +405,12 @@ void ThemeSmokeTest::style_fluentFocusRingAndCheckFocusRect()
 		panel.fill(Qt::transparent);
 		{
 			QPainter p(&panel);
-			QStyleOptionFrame opt;
-			opt.rect = panel.rect();
-			opt.lineWidth = 0;
-			opt.state = QStyle::State_Enabled | QStyle::State_HasFocus | QStyle::State_Sunken;
-			opt.palette = QApplication::palette();
-			style.drawPrimitive(QStyle::PE_PanelLineEdit, &opt, &p, nullptr);
+			QStyleOptionFrame frameOpt;
+			frameOpt.rect = panel.rect();
+			frameOpt.lineWidth = 0;
+			frameOpt.state = QStyle::State_Enabled | QStyle::State_HasFocus | QStyle::State_Sunken;
+			frameOpt.palette = QApplication::palette();
+			style.drawPrimitive(QStyle::PE_PanelLineEdit, &frameOpt, &p, nullptr);
 		}
 		const QRgb center = panel.pixel(panel.width() / 2, panel.height() / 2);
 		const QRgb rim = panel.pixel(1, panel.height() / 2);
@@ -427,12 +427,12 @@ void ThemeSmokeTest::style_fluentFocusRingAndCheckFocusRect()
 		nested.fill(Qt::transparent);
 		{
 			QPainter p(&nested);
-			QStyleOptionFrame opt;
-			opt.initFrom(editable.lineEdit());
-			opt.rect = nested.rect();
-			opt.lineWidth = 0;
-			opt.state = QStyle::State_Enabled | QStyle::State_HasFocus | QStyle::State_Sunken;
-			style.drawPrimitive(QStyle::PE_PanelLineEdit, &opt, &p, editable.lineEdit());
+			QStyleOptionFrame nestedOpt;
+			nestedOpt.initFrom(editable.lineEdit());
+			nestedOpt.rect = nested.rect();
+			nestedOpt.lineWidth = 0;
+			nestedOpt.state = QStyle::State_Enabled | QStyle::State_HasFocus | QStyle::State_Sunken;
+			style.drawPrimitive(QStyle::PE_PanelLineEdit, &nestedOpt, &p, editable.lineEdit());
 		}
 		QVERIFY(qAlpha(nested.pixel(1, nested.height() / 2)) == 0);
 		QVERIFY(!editable.lineEdit()->autoFillBackground());

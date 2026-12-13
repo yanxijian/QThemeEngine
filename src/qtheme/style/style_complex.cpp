@@ -12,7 +12,7 @@
 namespace qtheme::style_detail
 {
 	bool tryComplexPrimitive(const StyleCtx& ctx, QStyle::PrimitiveElement element, const QStyleOption* option, QPainter* painter,
-							 const QWidget* widget)
+							 const QWidget*)
 	{
 		if (element == QStyle::PE_IndicatorArrowDown || element == QStyle::PE_IndicatorArrowUp || element == QStyle::PE_IndicatorArrowLeft
 			|| element == QStyle::PE_IndicatorArrowRight || element == QStyle::PE_IndicatorSpinUp || element == QStyle::PE_IndicatorSpinDown

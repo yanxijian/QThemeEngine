@@ -8,7 +8,7 @@
 namespace qtheme::style_detail
 {
 	bool tryCheckPrimitive(const StyleCtx& ctx, QStyle::PrimitiveElement element, const QStyleOption* option, QPainter* painter,
-						   const QWidget* widget)
+						   const QWidget*)
 	{
 		if (element == QStyle::PE_IndicatorCheckBox || element == QStyle::PE_IndicatorRadioButton)
 		{

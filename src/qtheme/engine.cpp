@@ -90,7 +90,14 @@ namespace qtheme
 			return;
 		}
 		m_osHooksInstalled = true;
+#ifdef _MSC_VER
+#pragma warning(push)
+#pragma warning(disable : 4996) // paletteChanged: migrate to QEvent::ApplicationPaletteChange later
+#endif
 		connect(app, &QGuiApplication::paletteChanged, this, &Engine::onOsPaletteChanged);
+#ifdef _MSC_VER
+#pragma warning(pop)
+#endif
 		if (QStyleHints* hints = app->styleHints())
 		{
 			connect(hints, &QStyleHints::colorSchemeChanged, this, &Engine::onOsColorSchemeChanged);
