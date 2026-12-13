@@ -212,7 +212,7 @@ namespace gallery
 		return detail::wrapScroll(root, parent);
 	}
 
-	QWidget* tabMdi(QWidget* parent)
+	QWidget* tabMdi(QWidget*)
 	{
 		auto* root = new QWidget;
 		auto* layout = new QVBoxLayout(root);

@@ -131,7 +131,7 @@ namespace gallery
 		return detail::wrapScroll(root, parent);
 	}
 
-	QWidget* tabCoverage(QWidget* parent)
+	QWidget* tabCoverage(QWidget*)
 	{
 		auto* root = new QWidget;
 		auto* layout = new QVBoxLayout(root);
